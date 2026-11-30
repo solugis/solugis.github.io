@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre" data-palette="nuit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MonEmpire · le bureau privé des dirigeants</title>
+<meta name="description" content="MonEmpire, le bureau privé des dirigeants, par SoluGis.">
+<meta name="theme-color" content="#0D1828">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MonEmpire">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="stylesheet" href="style.css?v=88078a02">
+<style>
+.ouverture{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;font:15px/1.5 -apple-system,"Avenir Next","Helvetica Neue",sans-serif;color:#6f5f57;background:#F7F0EA}
+html[data-theme="sombre"] .ouverture{background:#0A1322;color:#C9B9AA}
+.ouverture-anneau{width:42px;height:42px;border-radius:50%;border:3px solid rgba(224,142,121,.25);border-top-color:#E08E79;animation:ouv 1s linear infinite}
+.ouverture-reessayer{font:inherit;font-size:16px;padding:12px 22px;border-radius:999px;border:0;background:#E08E79;color:#2E2421}
+@keyframes ouv{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<noscript>MonEmpire nécessite JavaScript.</noscript>
+<div id="app"><div class="ouverture" role="status" aria-live="polite"><div class="ouverture-anneau"></div><div class="ouverture-texte">Ouverture…</div><button class="ouverture-reessayer" type="button" hidden onclick="location.reload()">Réessayer</button></div></div>
+<script>
+/* Écran d'attente : visible tant que l'application se charge (réseau lent). Remplacé par l'entrée dès qu'elle est prête. */
+setTimeout(function () { var o = document.querySelector('.ouverture'); if (!o) return; o.querySelector('.ouverture-texte').textContent = 'Connexion lente, merci de patienter…'; }, 6000);
+setTimeout(function () { var o = document.querySelector('.ouverture'); if (!o) return; o.querySelector('.ouverture-texte').textContent = 'L’application tarde à s’ouvrir. Vérifiez la connexion (Wi-Fi ou données mobiles), puis réessayez.'; o.querySelector('.ouverture-reessayer').hidden = false; }, 20000);
+</script>
+<script src="marque.js?v=88078a02"></script>
+<script src="config.js?v=88078a02"></script>
+<script src="moteur.js?v=88078a02"></script>
+<script src="demo-donnees.js?v=88078a02"></script>
+<script src="sons.js?v=88078a02"></script>
+<script src="js/base.js?v=88078a02"></script>
+<script src="js/ecrans.js?v=88078a02"></script>
+<script src="js/actions.js?v=88078a02"></script>
+<script src="js/demarrage.js?v=88078a02"></script>
+</body>
+</html>
