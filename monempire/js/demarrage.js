@@ -176,6 +176,7 @@ var App = {
   route: function () {
     var h = (location.hash || '#/accueil').replace(/^#\/?/, '').split('/'), nom = h[0] || 'accueil', p = h.slice(1).map(decodeURIComponent);
     if (DETAIL_ROUTES.indexOf(nom) >= 0) { if (!S.route.nom || S.route.nom === nom) { S.route = { nom: 'accueil', p: [] }; App.rendre(); } ouvrirDetail(nom, p[0]); history.replaceState(null, '', '#/' + S.route.nom + (S.route.p.length ? '/' + S.route.p.join('/') : '')); return; }
+    if (nom === 'alertes') { history.replaceState(null, '', '#/accueil'); setTimeout(function () { if (S.db) ACTIONS.alertes(); }, 300); nom = 'accueil'; }
     if (!ROUTES[nom]) nom = 'accueil';
     var change = nom !== S.route.nom || p.join('/') !== S.route.p.join('/');
     var module = ROUTES[nom].m || nom;
@@ -339,6 +340,10 @@ var _redim; window.addEventListener('resize', function () { clearTimeout(_redim)
   if (q.get('palette') && PALETTES[q.get('palette')]) S.prefs = Object.assign({}, S.prefs, { palette: q.get('palette'), theme: q.get('theme') === 'sombre' ? 'sombre' : 'clair' });
   if (q.get('auto') && API.demo) { App.theme(); App.porte(); var p = document.querySelector('.porte'); if (p) App.entrer(false, p); return; }
   App.theme();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () { });
+    // Toucher une notification avec l'application déjà ouverte : aller à l'écran concerné
+    navigator.serviceWorker.addEventListener('message', function (ev) { var d = ev.data || {}; if (d.le === 'aller' && d.url) { var h = String(d.url).split('#')[1]; if (h) location.hash = '#' + h; } });
+  }
   App.porte();
 })();

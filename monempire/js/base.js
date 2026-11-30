@@ -1,4 +1,6 @@
 /* MonEmpire (SoluGis) — socle de l'interface : accès aux données, état, outils, composants. */
+// Si sons.js n'est pas arrivé (réseau faible), l'application fonctionne quand même, en silence.
+if (typeof SONS === 'undefined') window.SONS = { jouer: function () { }, preparer: function () { }, regler: function () { }, ambiance: function () { }, volume: function () { }, pret: function () { return false; } };
 'use strict';
 var CFG = window.LE_CONFIG || { mode: 'demo' };
 
@@ -105,6 +107,12 @@ var API = (function () {
     faceIdEnregistrer: function (d) { return appel('faceIdEnregistrer', d, { essais: 0 }).then(function (r) { if (r.moi) moi = r.moi; return r; }); },
     faceIdConnexion: function (d) { return appel('faceIdConnexion', d, { essais: 0 }).then(function (r) { if (r.jeton) { jeton = r.jeton; Local.ecrire(CLE_JETON, jeton); } return r; }); },
     faceIdRetirer: function (id) { return appel('faceIdRetirer', { id: id || '' }, { essais: 1 }).then(function (r) { if (r.moi) moi = r.moi; return r; }); },
+    /* Notifications sur le téléphone (Web Push) */
+    notifCle: function () { return appel('notifCle', {}, { essais: 1 }); },
+    notifAbonner: function (abonnement, appareil) { return appel('notifAbonner', { abonnement: abonnement, appareil: appareil }, { essais: 0 }).then(function (r) { if (r.moi) moi = r.moi; return r; }); },
+    notifDesabonner: function (id, endpoint) { return appel('notifDesabonner', { id: id, endpoint: endpoint }, { essais: 1 }).then(function (r) { if (r.moi) moi = r.moi; return r; }); },
+    notifEssai: function () { return appel('notifEssai', {}, { essais: 0 }); },
+    adresseService: function () { return CFG.url; },
     codeAcces: function (id) { return demo ? Promise.resolve({ code: null, demo: true }) : appel('codeAcces', { id: id }, { essais: 0 }); },
     /* Photos : en démonstration, gardées dans ce navigateur (IndexedDB) ; en production, dans le Drive privé du client. */
     envoyerPhoto: function (dataUrl) {
@@ -120,6 +128,48 @@ var API = (function () {
     profilCourant: function () { return Local.lire(CLE_PROFIL, 'direction@' + (window.DEMO_DOMAINE || 'demo.loft-eleven.ci')); },
     reinitialiser: function () { base = DEMO.creerBase(LE.jour()); Local.ecrire(CLE_DB, base); Photos.vider(); rafraichirVue(); },
     jetonPresent: function () { return !!jeton; }
+  };
+})();
+
+/* Notifications sur l'écran verrouillé (Web Push, 30/11/2026). Le téléphone garde, pour son service worker, l'adresse du service
+   et la clé de son abonnement (pas la session) : il peut lire ses messages même si la session a expiré. */
+var Notif = (function () {
+  var CACHE = 'notif-abonnement', CLE = 'le.notif.ici';
+  function possible() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function surIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function depuisIcone() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+  function octets(b64) { var p = '===='.slice((b64.length % 4) || 4), s = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, function (c) { return c.charCodeAt(0); }); }
+  function appareil() { var u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (surIOS() && !/iPhone/.test(u)) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'PC' : 'Appareil'; }
+  function memoriser(v) { if (!window.caches) return Promise.resolve(); return caches.open(CACHE).then(function (c) { return v ? c.put('./abonnement', new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } })) : c.delete('./abonnement'); }).catch(function () { }); }
+  return {
+    /** État immédiat pour l'affichage (sans attendre le téléphone). */
+    etat: function () {
+      var ici = Local.lire(CLE, null), l = (S.moi && S.moi.notif) || [];
+      return { possible: possible(), ios: surIOS(), icone: depuisIcone(), permission: possible() ? Notification.permission : 'default',
+        active: !!(ici && l.some(function (x) { return x.id === ici; })), autres: l.filter(function (x) { return x.id !== ici; }).length };
+    },
+    /** À appeler directement dans le toucher (exigence de l'iPhone pour la demande d'autorisation). */
+    activer: function () {
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') throw new Error('Notifications non autorisées sur ce téléphone.');
+        return Promise.all([API.notifCle(), navigator.serviceWorker.ready]);
+      }).then(function (x) {
+        var cle = x[0].vapid, reg = x[1];
+        return reg.pushManager.getSubscription().then(function (sub) { return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cle) }); });
+      }).then(function (sub) {
+        return API.notifAbonner(sub.toJSON(), appareil());
+      }).then(function (r) {
+        Local.ecrire(CLE, r.id); S.moi = API.moi() || S.moi;
+        return memoriser({ api: API.adresseService(), id: r.id, cle: r.cle, nom: MARQUE.nom }).then(function () { return r; });
+      });
+    },
+    desactiver: function () {
+      var ici = Local.lire(CLE, null);
+      return navigator.serviceWorker.getRegistration().then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; }).then(function (sub) {
+        return API.notifDesabonner(ici, sub ? sub.endpoint : '').then(function (r) { if (sub) sub.unsubscribe().catch(function () { }); return r; });
+      }).then(function (r) { Local.effacer(CLE); S.moi = API.moi() || S.moi; return memoriser(null).then(function () { return r; }); });
+    },
+    essai: function () { return API.notifEssai(); }
   };
 })();
 
@@ -356,7 +406,7 @@ var ICONES = {
   especes: '<rect x="3" y="7" width="18" height="10" rx="1.5"/><circle cx="12" cy="12" r="2.3"/><path d="M6 10v4M18 10v4"/>',
   fleche: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   facture: '<path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.5-1.5 1.5-2-1.5L6 20.5z"/><path d="M9 8h6M9 11.5h6M9 15h4"/>',
-  depense: '<path d="M12 4v16"/><path d="M8 8.5c0-2 1.8-3 4-3s4 1 4 3-1.8 2.6-4 3.5-4 1.5-4 3.5 1.8 3 4 3 4-1 4-3"/>',
+  depense: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="3.3"/><path d="M10.4 12h3.2"/><path d="M6 9.5v5M18 9.5v5"/>',   // billet « moins » (30/11/2026)
   tache: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   cle: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M14 9l2 2"/>',
   boucle: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
@@ -370,6 +420,8 @@ var MONOGRAMME = '<svg class="monogramme" viewBox="470 90 1040 700" aria-hidden=
   + '<path fill="currentColor" d="M497 149 L690 149 L690 725 C760 727 830 713 875 683 C901 665 919 645 930 622 L930 744 Q930 768 902 769 L548 769 Q506 768 496 751 Q545 742 555 705 Q560 685 560 655 L562 310 C562 228 545 172 497 158 Z"/>'
   + '<path style="fill:var(--logo-cuivre)" d="M1068 262 L1068 700 Q1071 742 1117 752 Q1117 764 1100 765 L958 765 Q944 764 942 754 Q956 744 958 715 L958 404 Q952 392 941 390 Q915 392 890 402 L889 391 Z M1214 259 L1328 316 L1328 702 Q1331 742 1377 752 Q1377 764 1360 765 L1188 765 Q1170 764 1170 752 Q1208 740 1211 700 L1212 330 Z M791 382 L1132 109 L1486 370 L1428 357 L1309 298 L1132 187 Z M1111 264 L1142 264 L1142 297 L1111 297 Z M1111 304 L1142 304 L1142 337 L1111 337 Z M1150 264 L1181 264 L1181 297 L1150 297 Z M1150 304 L1181 304 L1181 337 L1150 337 Z"/></svg>';
 if (MARQUE.monogramme) MONOGRAMME = MARQUE.monogramme;
+// Nom écrit dans une police propre à la marque (ex. MonEmpire en Didot italique) au lieu des capitales espacées.
+if (MARQUE.police) { document.documentElement.style.setProperty('--marque', MARQUE.police); document.documentElement.style.setProperty('--marque-style', MARQUE.policeStyle || 'normal'); document.documentElement.classList.add('marque-ecrite'); }
 // Surtitres des rubriques : noms des pôles propres à chaque client (Loft Eleven : « Luxury Residences »…), sinon intitulés génériques.
 var SURTITRE = (function (s) { return { biens: s.biens || 'Résidences et patrimoine', reservations: s.reservations || 'Résidences', conciergerie: s.conciergerie || 'Conciergerie', projets: s.projets || 'Projets et rénovation' }; })(MARQUE.surtitres || {});
 var PALETTES = {

@@ -383,6 +383,21 @@ var ACTIONS = {
     formulaire({ titre: 'Modifier mon code', champs: [{ k: 'ancien', l: 'Code actuel', t: 'code', req: true, plein: true }, { k: 'nouveau', l: 'Nouveau code (8 caractères au moins)', t: 'code', req: true }, { k: 'confirmation', l: 'Confirmation', t: 'code', req: true }], bouton: 'Modifier',
       envoyer: function (v) { if (v.nouveau !== v.confirmation) return Promise.reject(new Error('Les deux codes ne sont pas identiques.')); return API.changerCode(v.ancien, v.nouveau).then(function () { toast('Code modifié'); SONS.jouer('validation'); }); } });
   },
+  notifActiver: function (el) {
+    if (API.demo) { toast('Dans la démonstration, rien n’est envoyé : dans votre application, la notification arrive sur l’écran verrouillé.'); return; }
+    el.disabled = true; el.textContent = '…';
+    Notif.activer().then(function (r) { toast(r.message || 'Notifications activées sur ce téléphone.'); SONS.jouer('finalisation'); }, function (e) { toast(e.message || 'Activation impossible.', true); })
+      .then(function () { App.rendre(true); });
+  },
+  notifDesactiver: function (el) {
+    if (el.dataset.arme !== '1') { el.dataset.arme = '1'; el.textContent = 'Confirmer'; return; }
+    el.disabled = true;
+    Notif.desactiver().then(function (r) { toast(r.message || 'Notifications désactivées.'); }, function (e) { toast(e.message, true); }).then(function () { App.rendre(true); });
+  },
+  notifEssai: function (el) {
+    el.disabled = true;
+    Notif.essai().then(function (r) { toast(r.message); }, function (e) { toast(e.message, true); }).then(function () { el.disabled = false; });
+  },
   faceId: function () {
     var cle = FaceID.cle(), ici = cle && (S.moi.faceId || []).some(function (f) { return f.id === cle; });
     if (!ici) return proposerFaceID(false);
