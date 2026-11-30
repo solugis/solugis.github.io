@@ -1,1 +1,1 @@
-window.LE_CONFIG = { mode: 'demo', url: '', version: '1.0.0 (88078a02)' };
+window.LE_CONFIG = { mode: 'demo', url: '', version: '1.0.0 (9d361c28)' };

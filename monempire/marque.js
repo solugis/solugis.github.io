@@ -1,6 +1,8 @@
 /* Marque MonEmpire : produit SoluGis, « le bureau privé des dirigeants ». La démo utilise un groupe fictif (Groupe Azur). */
 window.MARQUE = {
-  nom: 'MonEmpire', capitales: 'MONEMPIRE', sous: 'Le bureau privé des dirigeants', complet: 'MonEmpire',
+  nom: 'MonEmpire', capitales: 'MonEmpire',   // écrit tel quel (pas en capitales), police d'écriture ci-dessous
+  police: 'Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", "Noto Serif", Georgia, serif', policeStyle: 'italic',
+  sous: 'Le bureau privé des dirigeants', complet: 'MonEmpire',
   groupe: 'Azur', sigle: 'AZ', ville: 'Abidjan',
   monogramme: '<svg class="monogramme" style="aspect-ratio:76/128" viewBox="52 22 76 128" aria-hidden="true">'
     + '<path d="M60 64 L64 34 L78 48 L90 28 L102 48 L116 34 L120 64 Z" style="fill:var(--logo-cuivre);stroke:var(--logo-cuivre)" stroke-width="3" stroke-linejoin="round"/>'
