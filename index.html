@@ -186,6 +186,15 @@
   .produit.kalan { --teinte: 120, 196, 255; }
   .produit.hydro { --teinte: 63, 208, 245; }
   .produit.empire { --teinte: 227, 173, 140; }
+  .produit.immersive { --teinte: 214, 186, 140; }
+  .produit.large { grid-column: 1 / -1; }
+  .produit.large .dedans { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 30px; align-items: center; }
+  .produit.large .texte { position: relative; display: flex; flex-direction: column; gap: 14px; height: 100%; }
+  .produit .nouveau { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(var(--teinte), .16); color: rgb(var(--teinte)); font: 700 11px/1 var(--corps); letter-spacing: .08em; text-transform: uppercase; }
+  .produit .apercu { position: relative; display: block; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08); }
+  .produit .apercu img { display: block; width: 100%; height: auto; transition: transform .7s var(--courbe); }
+  .produit:hover .apercu img { transform: scale(1.03); }
+  @media (max-width: 860px) { .produit.large .dedans { grid-template-columns: 1fr; gap: 22px; } .produit.large .apercu { order: -1; } }
 
   /* ---------- Atouts ---------- */
   .atouts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
@@ -470,6 +479,26 @@
             <div class="liens">
               <a class="principal" href="https://hydroplomb.github.io/demo/">Essayer la démo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
+          </div>
+        </article>
+
+        <article class="produit immersive large revele">
+          <div class="dedans">
+            <div class="texte">
+              <div class="tete"><img src="accueil/immersive.svg" alt="" width="58" height="58" loading="lazy"><div><h3>SoluGis Immersive 3D <span class="nouveau">Nouveau</span></h3><p class="pour">Promoteurs · agences immobilières</p></div></div>
+              <p class="accroche">Faites visiter vos résidences en 3D, de la façade jusqu’au salon.</p>
+              <ul>
+                <li>La tour en 3D, étage par étage, avec disponibilités et prix</li>
+                <li>L’appartement en maquette meublée, pièces et cotes</li>
+                <li>La visite à hauteur d’yeux, jusqu’à la terrasse sur la lagune</li>
+              </ul>
+              <p class="edition"><b>Prototype :</b> résidence, prix et disponibilités fictifs, pour essayer tout le parcours. Sur ordinateur, tablette et téléphone.</p>
+              <div class="liens">
+                <a class="principal" href="immersive/">Essayer la démo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a class="second" href="https://wa.me/2250172767791?text=Bonjour%20SoluGis%2C%20je%20souhaite%20pr%C3%A9senter%20un%20programme%20immobilier%20en%203D." target="_blank" rel="noopener">Parler de votre programme</a>
+              </div>
+            </div>
+            <a class="apercu" href="immersive/" tabindex="-1" aria-hidden="true"><img src="accueil/immersive.jpg" alt="" width="1024" height="640" loading="lazy"></a>
           </div>
         </article>
       </div>
