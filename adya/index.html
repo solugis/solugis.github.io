@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Adya – unis, solidaires, organisés</title>
 <meta name="description" content="Adya, une solution SoluGis : unis, solidaires, organisés. Vie du groupe, solidarité, décisions, projets et cotisations, dans une application installée sur le compte Google de votre groupe.">
+<link rel="canonical" href="https://solugis.github.io/adya/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SoluGis">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Adya – unis, solidaires, organisés">
+<meta property="og:description" content="La vie de votre famille, amicale ou association dans une seule application : solidarité, décisions, projets et cotisations.">
+<meta property="og:url" content="https://solugis.github.io/adya/">
+<meta property="og:image" content="https://solugis.github.io/accueil/partage-adya.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Adya, une solution SoluGis">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a4a30">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-180.png">
@@ -39,8 +51,9 @@
   .contact p { margin: 0; color: var(--doux); }
   .contact .actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .contact .actions a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 12px; font-weight: 700; text-decoration: none; }
-  .contact .wa { background: #1f8f4e; color: #fff; }
+  .contact .wa { background: #1a7d43; color: #fff; }
   .contact .tel { border: 2px solid var(--ligne); color: var(--texte); }
+  @media (min-width: 360px) { .contact .tel { font-size: 16px; padding: 12px 14px; white-space: nowrap; } }
   .tarifs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
   .tarif { background: var(--carte); border: 1px solid var(--ligne); border-radius: 18px; padding: 18px; display: grid; gap: 10px; align-content: start; }
   .tarif.vedette { border: 2px solid #0a4a30; }
@@ -54,11 +67,12 @@
   .video { margin: 32px 0 0; }
   .video video { display: block; width: 100%; height: auto; border-radius: 18px; background: #0a4a30; box-shadow: 0 12px 40px rgba(10, 40, 25, .18); }
   .video figcaption { margin-top: 10px; color: var(--doux); font-size: 14.5px; }
-  .signe { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; }
+  .signe { display: inline-flex; align-items: center; min-height: 44px; gap: 7px; vertical-align: middle; }
   .signe img { width: 22px; height: auto; }
   @media (prefers-color-scheme: dark) { .signe img { content: url(../symbole.svg); } }
-  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--ligne); color: var(--doux); font-size: 14px; }
-  footer a { color: inherit; }
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--ligne); color: var(--doux); font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+  footer a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; }
+  :focus-visible { outline: 3px solid var(--or); outline-offset: 3px; border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -137,11 +151,11 @@
     <p>Parlons de votre famille, de votre amicale ou de votre association : nous installons Adya dans le compte Google de votre groupe. SoluGis · Abidjan, Côte d’Ivoire.</p>
     <div class="actions">
       <a class="wa" href="https://wa.me/2250172767791?text=Bonjour%20SoluGis%2C%20je%20souhaite%20installer%20Adya%20pour%20notre%20groupe." target="_blank" rel="noopener">Écrire sur WhatsApp</a>
-      <a class="tel" href="tel:+2250172767791">Appeler le <span style="white-space:nowrap">+225 01 72 76 77 91</span></a>
+      <a class="tel" href="tel:+2250172767791">Appeler le +225 01 72 76 77 91</a>
     </div>
   </section>
 
-  <footer>Adya est une solution <a href="../" class="signe"><img src="../symbole-cuivre.svg" alt="" width="22" height="20">SoluGis</a> · Solutions numériques &amp; IA.</footer>
+  <footer>Adya est une solution <a href="../" class="signe"><img src="../symbole-cuivre.svg" alt="" width="22" height="20">SoluGis</a> · Solutions numériques &amp; IA · <a href="../confidentialite/">Confidentialité</a></footer>
 </main>
 </body>
 </html>
