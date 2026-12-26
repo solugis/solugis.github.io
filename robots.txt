@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://solugis.github.io/sitemap.xml
